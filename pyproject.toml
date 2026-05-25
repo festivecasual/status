@@ -1,6 +1,9 @@
 [project]
 name = "status"
 version = "0.1.0"
-description = ""
+description = "Status LED strip driver"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "rpi-ws281x",
+    "evdev",
+]
