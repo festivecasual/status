@@ -4,6 +4,7 @@ import selectors
 import time
 
 import evdev
+import RPi.GPIO as GPIO
 from rpi_ws281x import Color, PixelStrip
 
 
@@ -15,11 +16,15 @@ LED_DMA = 10
 LED_INVERT = False
 LED_CHANNEL = 0
 DEVICE_PATH = '/dev/input/event1'
+STATUS_PIN = 5
 FRAME_DELAY = 0.05  # 20fps
 
 
 strip = PixelStrip(LED_COUNT, LED_PIN, LED_FREQ_HZ, LED_DMA, LED_INVERT, LED_BRIGHTNESS, LED_CHANNEL)
 strip.begin()
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(STATUS_PIN, GPIO.OUT, initial=GPIO.LOW)
 
 device = evdev.InputDevice(DEVICE_PATH)
 device.grab()
@@ -175,10 +180,13 @@ try:
                         if keycode in PATTERNS:
                             current_pattern = PATTERNS[keycode]
                             step = 0
+                            GPIO.output(STATUS_PIN, GPIO.LOW if keycode == 'KEY_KP0' else GPIO.HIGH)
 
         current_pattern(step)
         step += 1
         time.sleep(FRAME_DELAY)
 finally:
     blank()
+    GPIO.output(STATUS_PIN, GPIO.LOW)
+    GPIO.cleanup()
     device.ungrab()
